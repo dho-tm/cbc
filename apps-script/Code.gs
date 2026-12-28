@@ -3,7 +3,7 @@
  *
  * Bound to the "Guest Member Application" spreadsheet, owned by
  * cbc.toastmasters@gmail.com, so all mail sends from the club account.
- * Front end: member-app.html on GitHub Pages (dho-tm/member-app).
+ * Front end: member-app.html on GitHub Pages (dho-tm/cbc).
  *
  * Flow: email code -> application -> applicant/treasurer/VPM emails ->
  * officer confirmation links -> daily reminder/follow-up state machine.
@@ -21,7 +21,7 @@
 const CONFIG = {
   CLUB_NAME: 'Citizens for Better Communicators',
   CLUB_SHORT: 'CBC',
-  PAGE_URL: 'https://dho-tm.github.io/member-app/member-app.html',
+  PAGE_URL: 'https://dho-tm.github.io/cbc/member-app.html',
   CLUB_WEBSITE: 'https://654714.toastmastersclubs.org/',
   ZELLE_EMAIL: 'cbc.toastmasters@gmail.com',
   WHATSAPP_LINK: 'https://chat.whatsapp.com/E9SR3h6PYun2cnS06aA6tI',
