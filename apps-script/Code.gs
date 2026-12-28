@@ -942,7 +942,8 @@ function sendFirstRoleEmail_(a) {
     'not-so-good grammar, and share a short report.\n\n' +
     'Pick whichever sounds fun — the Toastmaster of the Day will walk ' +
     'you through it at the meeting.\n\n' +
-    CONFIG.CLUB_SHORT + ' Toastmasters');
+    CONFIG.CLUB_SHORT + ' Toastmasters',
+    { replyTo: officerEmail_('PRESIDENT') });
 }
 
 function sendPathwaysEmail_(a) {
@@ -960,7 +961,8 @@ function sendPathwaysEmail_(a) {
     'take another path later.\n\n' +
     'Start here:\nhttps://www.toastmasters.org/education/pathways\n\n' +
     'Not sure? Ask us at the next meeting and we will help you pick.\n\n' +
-    CONFIG.CLUB_SHORT + ' Toastmasters');
+    CONFIG.CLUB_SHORT + ' Toastmasters',
+    { replyTo: officerEmail_('PRESIDENT') });
 }
 
 function sendTableTopicsEmail_(a) {
@@ -975,7 +977,8 @@ function sendTableTopicsEmail_(a) {
     'Sign up for Table Topics Master on an upcoming agenda:\n' +
     CONFIG.CLUB_WEBSITE + '\n\n' +
     'Happy to help you brainstorm questions — just reply.\n\n' +
-    CONFIG.CLUB_SHORT + ' Toastmasters');
+    CONFIG.CLUB_SHORT + ' Toastmasters',
+    { replyTo: officerEmail_('PRESIDENT') });
 }
 
 function sendIcebreakerEmail_(a) {
@@ -990,7 +993,8 @@ function sendIcebreakerEmail_(a) {
     'agenda and start sketching your story:\n' + CONFIG.CLUB_WEBSITE + '\n\n' +
     'Bring your ideas to the next meeting and chat with us about it — ' +
     'we would love to hear your story.\n\n' +
-    CONFIG.CLUB_SHORT + ' Toastmasters');
+    CONFIG.CLUB_SHORT + ' Toastmasters',
+    { replyTo: officerEmail_('PRESIDENT') });
 }
 
 // ====================== HELPERS ======================
