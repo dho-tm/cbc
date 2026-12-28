@@ -817,7 +817,9 @@ function sendApplicantEmail_(a, fee) {
     'your email (including junk) for account setup messages, and click ' +
     'the accept link in the club website email as soon as it arrives.\n\n' +
     'Questions? Just reply to this email.\n\n' +
-    CONFIG.CLUB_SHORT + ' Toastmasters');
+    CONFIG.CLUB_SHORT + ' Toastmasters',
+    // Replies go to the President (Derrick, Dec 27), not the club inbox.
+    { replyTo: officerEmail_('PRESIDENT') });
 }
 
 function feeLines_(fee) {
@@ -1062,6 +1064,7 @@ function sendPlainEmail_(to, subject, body, options) {
     body: body
   };
   if (options && options.cc) mail.cc = options.cc;
+  if (options && options.replyTo) mail.replyTo = options.replyTo;
   MailApp.sendEmail(mail);
 }
 

@@ -182,6 +182,9 @@ check('applicant+treasurer+vpm emailed', recipients,
   ['test@example.com',
    'treasurer-654714@toastmastersclubs.org',
    'vpm-654714@toastmastersclubs.org']);
+check('applicant reply-to president',
+  sentMail.find(m => m.subject.includes('next steps')).replyTo,
+  'president-654714@toastmastersclubs.org');
 check('officer mail CCs president',
   sentMail.slice(2).every(m => m.cc ===
     'president-654714@toastmastersclubs.org'), true);
