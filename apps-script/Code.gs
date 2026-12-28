@@ -853,10 +853,10 @@ function sendVpmEmail_(a, isReminder) {
     a.firstName + ' ' + a.lastName + ' submitted a CBC membership ' +
     'application (starting ' + a.startingMonth + ', ' + a.membershipType +
     ' member, amount due $' + a.amountDue + ').\n\n' +
-    'Please complete these two steps:\n' +
+    'Please complete these two steps:\n\n' +
     '1. Submit the application to Toastmasters International at ' +
     'toastmasters.org (Club Central).\n' + tmInstructions_(a) +
-    '2. Enter them into the CBC club website: ' + CONFIG.CLUB_WEBSITE + '\n\n' +
+    '\n2. Enter them into the CBC club website: ' + CONFIG.CLUB_WEBSITE + '\n\n' +
     'Application details:\n' + applicationDetails_(a) + '\n' +
     'When each step is done, confirm it here (the page shows the ' +
     'applicant\'s full status):\n' +
