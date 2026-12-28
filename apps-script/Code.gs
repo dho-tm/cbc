@@ -123,6 +123,11 @@ function getSheet_() {
       .setFontWeight('bold').setBackground('#EFEFEF');
     sheet.setFrozenRows(1);
   }
+  // Keep "January 2027", postal codes, and phone numbers as text.
+  ['Starting Month', 'Postal Code', 'Phone'].forEach(function (header) {
+    sheet.getRange(2, COL[header] + 1, sheet.getMaxRows() - 1, 1)
+      .setNumberFormat('@');
+  });
   return sheet;
 }
 
@@ -464,7 +469,7 @@ function statusFor_(row, scope) {
     success: true, scope: scope,
     firstName: row[COL['First Name']],
     lastName: row[COL['Last Name']],
-    startingMonth: row[COL['Starting Month']],
+    startingMonth: normalizeStartingMonth_(row[COL['Starting Month']]),
     membershipType: row[COL['Membership Type']],
     amountDue: row[COL['Amount Due']],
     submittedAt: row[COL['Submitted At']],
@@ -564,9 +569,24 @@ function confirmStep_(body) {
 }
 
 
+
+/**
+ * Sheets parses "January 2027" into a Date cell, so normalize any
+ * Date / ISO string back to the "Month YYYY" label.
+ */
+function normalizeStartingMonth_(value) {
+  if (Object.prototype.toString.call(value) === '[object Date]') {
+    return MONTH_NAMES[value.getMonth()] + ' ' + value.getFullYear();
+  }
+  const iso = /^(\d{4})-(\d{2})/.exec(String(value || ''));
+  if (iso) return MONTH_NAMES[parseInt(iso[2], 10) - 1] + ' ' + iso[1];
+  return String(value || '');
+}
+
 /** First day of the applicant's starting month (label like 'January 2027'). */
 function startingMonthStart_(startingMonthLabel) {
-  const m = /^([A-Za-z]+) (\d{4})$/.exec(String(startingMonthLabel || ''));
+  const m = /^([A-Za-z]+) (\d{4})$/
+    .exec(normalizeStartingMonth_(startingMonthLabel));
   if (!m) return null;
   const month = MONTH_NAMES.indexOf(m[1]);
   if (month === -1) return null;
@@ -997,7 +1017,7 @@ function rowToApplicant_(row) {
     postalCode: row[COL['Postal Code']],
     phone: row[COL['Phone']],
     email: row[COL['Email']],
-    startingMonth: row[COL['Starting Month']],
+    startingMonth: normalizeStartingMonth_(row[COL['Starting Month']]),
     membershipType: row[COL['Membership Type']],
     transferDetails: row[COL['Transfer Details']],
     contactMethods: row[COL['Contact Methods']],

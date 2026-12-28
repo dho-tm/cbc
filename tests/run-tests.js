@@ -14,9 +14,11 @@ const props = {};
 const sheet = {
   getName: () => 'Applications',
   getLastRow: () => sheetRows.length,
+  getMaxRows: () => 1000,
   appendRow: row => sheetRows.push(row.slice()),
   getRange: (r, c, numRows, numCols) => ({
     setFontWeight: function () { return this; },
+    setNumberFormat: function () { return this; },
     setBackground: function () { return this; },
     getValues: () => sheetRows.slice(r - 1, r - 1 + numRows)
       .map(row => row.slice(c - 1, c - 1 + numCols)),
@@ -335,6 +337,12 @@ sandbox.clearMockOfficers();
 check('mock override cleared',
   sandbox.officerEmail_('TREASURER'),
   'treasurer-654714@toastmastersclubs.org');
+
+check('starting month Date normalized',
+  sandbox.normalizeStartingMonth_(new Date(2027, 0, 1)), 'January 2027');
+check('starting month ISO normalized',
+  sandbox.normalizeStartingMonth_('2027-01-01T08:00:00.000Z'),
+  'January 2027');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
