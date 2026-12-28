@@ -841,10 +841,7 @@ function sendTreasurerEmail_(a, isReminder) {
     a.firstName + ' ' + a.lastName + ' submitted a CBC membership ' +
     'application (starting ' + a.startingMonth + ', ' + a.membershipType +
     ' member). The amount due is $' + a.amountDue + '.\n\n' +
-    startingMonthTimingNote_(a) +
-    'Please check whether their payment has arrived (Zelle to ' +
-    CONFIG.ZELLE_EMAIL + ', or cash/check). Payer names do not always ' +
-    'match the applicant, so check by amount and timing too.\n\n' +
+    'Please check whether their payment has arrived.\n\n' +
     'If payment has arrived, please confirm it here:\n' +
     confirmLink_(a.applicantId, 'payment') + '\n\n' +
     'If it has not arrived, please ask the applicant to pay: ' +
