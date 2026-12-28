@@ -603,30 +603,16 @@ function startingMonthArrived_(startingMonthLabel) {
   return target <= current;
 }
 
-/**
- * Officer-facing timing note. Current month: process right away.
- * Next month: Toastmasters International will not let officers pick
- * next month until it arrives (Derrick, Dec 27).
- */
-function startingMonthTimingNote_(a) {
-  if (startingMonthArrived_(a.startingMonth)) {
-    return 'They chose ' + a.startingMonth + ', the current month, ' +
-      'so this can be processed right away.\n\n';
-  }
-  return 'They chose ' + a.startingMonth + ', next month. The ' +
-    'Toastmasters International system will not let us pick next month ' +
-    'until ' + a.startingMonth + ' arrives, so the Toastmasters ' +
-    'International submission has to wait until then.\n\n';
-}
-
 /** Membership-type-specific Toastmasters International instructions. */
 function tmInstructions_(a) {
   const lookUp = 'Before submitting, please look them up in the ' +
     'Toastmasters International system by name and email. Applicants ' +
     'sometimes forget they were a Toastmaster years ago and may still ' +
     'be in the system; if you find an existing record, use it instead ' +
-    'of creating a duplicate, and let the Treasurer and President know ' +
-    'if that changes the membership type or amount due.\n';
+    'of creating a duplicate. You enter the membership type in ' +
+    'Toastmasters International, so if the correct type differs from ' +
+    'what they applied as, the amount due may change; let the Treasurer ' +
+    'know so they can refund or collect the difference.\n';
   switch (a.membershipType) {
     case 'New':
       return lookUp + 'If there is no existing record, submit a new ' +
@@ -867,7 +853,6 @@ function sendVpmEmail_(a, isReminder) {
     a.firstName + ' ' + a.lastName + ' submitted a CBC membership ' +
     'application (starting ' + a.startingMonth + ', ' + a.membershipType +
     ' member, amount due $' + a.amountDue + ').\n\n' +
-    startingMonthTimingNote_(a) +
     'Please complete these two steps:\n' +
     '1. Submit the application to Toastmasters International at ' +
     'toastmasters.org (Club Central).\n' + tmInstructions_(a) +

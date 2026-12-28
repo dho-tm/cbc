@@ -323,10 +323,8 @@ sheetRows[1][sandbox.COL['Starting Month']] =
 sandbox.runDailyStateMachine();
 check('next-month vpm clock paused',
   sheetRows[1][sandbox.COL['Overall Status']], 'In progress');
-check('next-month timing note wording',
-  sandbox.startingMonthTimingNote_(
-    { startingMonth: sheetRows[1][sandbox.COL['Starting Month']] })
-    .includes('will not let us pick next month'), true);
+check('vpm email has no timing note',
+  sentMail.some(m => m.body.includes('will not let us pick')), false);
 
 // Mock officer override: +mock addresses redirect, others ignored.
 sandbox.setupMockOfficers();
