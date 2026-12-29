@@ -289,12 +289,41 @@ function isAllowedStartingMonth_(startingMonth) {
   return target >= current && target <= current + CONFIG.START_MONTHS_AHEAD;
 }
 
+// ==================== MANUAL ENTRY (SHEET MENU) ====================
+
+/** Adds the CBC Membership menu when the spreadsheet opens. */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('CBC Membership')
+    .addItem('Manual entry…', 'showManualEntry')
+    .addToUi();
+}
+
+function showManualEntry() {
+  const html = HtmlService.createHtmlOutputFromFile('ManualEntry')
+    .setWidth(560).setHeight(720);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Manual member entry');
+}
+
+/**
+ * Called only from the manual-entry dialog by someone with access to
+ * the spreadsheet (google.script.run). Not routed in doPost, so the
+ * public web API cannot reach it. Skips email verification.
+ */
+function manualSubmitApplication(body) {
+  return submitApplication_(body || {}, body && body.email);
+}
+
 // ====================== SUBMISSION ======================
 
-function submitApplication_(body) {
-  const email = checkVerificationToken_(body.verificationToken);
-  if (!email) {
-    return { success: false, error: 'Your email confirmation has expired. Please confirm your email again.' };
+function submitApplication_(body, manualEmail) {
+  const email = manualEmail
+    ? normalizeEmail_(manualEmail)
+    : checkVerificationToken_(body.verificationToken);
+  if (!email || !isValidEmail_(email)) {
+    return { success: false, error: manualEmail
+      ? 'Please enter a valid email address.'
+      : 'Your email confirmation has expired. Please confirm your email again.' };
   }
   const f = {
     firstName: clean_(body.firstName, 60),
