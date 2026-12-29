@@ -57,6 +57,13 @@
     border: 2px solid var(--maroon);
   }
   button:disabled { opacity: .55; cursor: wait; }
+  .spinner {
+    display: inline-block; width: 16px; height: 16px; margin-right: 9px;
+    vertical-align: -3px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.35); border-top-color: #fff;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .error {
     display: none; background: #fdecec; border: 1px solid #e5a3a3;
     color: #7a1616; border-radius: 8px; padding: 11px 13px; margin-top: 14px;
@@ -391,6 +398,19 @@ function showError(id, message) {
   el.style.display = message ? 'block' : 'none';
 }
 
+
+function setLoading(id, label) {
+  const btn = $(id);
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>' + label;
+}
+function clearLoading(id) {
+  const btn = $(id);
+  btn.disabled = false;
+  if (btn.dataset.label) btn.textContent = btn.dataset.label;
+}
+
 async function api(body) {
   const res = await fetch(API_URL, {
     method: 'POST',
@@ -583,7 +603,7 @@ async function sendCode() {
     showError('email-error', 'Please enter a valid email address.');
     return;
   }
-  $('send-code').disabled = true;
+  setLoading('send-code', 'Sending code…');
   try {
     const result = demo ? { success: true }
       : await api({ action: 'requestCode', email });
@@ -594,14 +614,14 @@ async function sendCode() {
   } catch (err) {
     showError('email-error', err.message || 'Could not send the code.');
   } finally {
-    $('send-code').disabled = false;
+    clearLoading('send-code');
   }
 }
 
 async function verifyCode() {
   showError('email-error', '');
   const code = $('code').value.trim();
-  $('verify-code').disabled = true;
+  setLoading('verify-code', 'Checking code…');
   try {
     let result;
     if (demo) {
@@ -625,7 +645,7 @@ async function verifyCode() {
   } catch (err) {
     showError('email-error', err.message || 'That code did not work.');
   } finally {
-    $('verify-code').disabled = false;
+    clearLoading('verify-code');
   }
 }
 
@@ -704,7 +724,7 @@ async function submitApplication(event) {
       'club name, club number, and member number.');
     return;
   }
-  $('submit-app').disabled = true;
+  setLoading('submit-app', 'Submitting… please wait');
   try {
     let result;
     if (demo) {
@@ -723,7 +743,7 @@ async function submitApplication(event) {
     showSuccess(payload.firstName, result);
   } catch (err) {
     showError('app-error', err.message || 'Submission failed.');
-    $('submit-app').disabled = false;
+    clearLoading('submit-app');
   }
 }
 
