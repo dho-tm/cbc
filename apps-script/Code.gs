@@ -551,8 +551,10 @@ function confirmStep_(body) {
     const found = findRow_(sheet, auth.applicantId);
     if (!found) return { success: false, error: 'Application not found.' };
     const row = found.row;
-    if (row[COL['Overall Status']] === 'Quit' ||
-        row[COL['Overall Status']] === 'Timeout') {
+    // Quit is final (reapply to restart). Timeout only stops the
+    // reminders: an officer can still confirm a late step, which
+    // revives the application with a fresh 30-day clock.
+    if (row[COL['Overall Status']] === 'Quit') {
       return statusFor_(row, auth.scope);
     }
     const now = new Date().toISOString();
@@ -579,6 +581,21 @@ function confirmStep_(body) {
       return statusFor_(row, auth.scope);
     }
 
+    if (row[COL['Overall Status']] === 'Timeout') {
+      ['received payment', 'TM Int', 'FTH Entered'].forEach(function (col) {
+        if (row[COL[col]] === 'timeout') {
+          setCell_(sheet, found.rowNumber, col, '');
+          row[COL[col]] = '';
+        }
+      });
+      setCell_(sheet, found.rowNumber, 'Overall Status', 'In progress');
+      setCell_(sheet, found.rowNumber, 'Quit At', '');
+      setCell_(sheet, found.rowNumber, 'Quit Step', '');
+      setCell_(sheet, found.rowNumber, 'Submitted At', now);
+      setCell_(sheet, found.rowNumber, 'Last Treasurer Reminder At', '');
+      setCell_(sheet, found.rowNumber, 'Last VPM Reminder At', '');
+      row[COL['Overall Status']] = 'In progress';
+    }
     if (stepState_(row[COL[stepColumn]]) !== 'done') {
       setCell_(sheet, found.rowNumber, stepColumn, true);
       setCell_(sheet, found.rowNumber, timeColumn, now);

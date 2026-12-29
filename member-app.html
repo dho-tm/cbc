@@ -792,7 +792,7 @@ function renderStatus(s) {
   ).join('');
 
   const actions = [];
-  if (s.overallStatus !== 'Quit' && s.overallStatus !== 'Timeout') {
+  if (s.overallStatus !== 'Quit') {
     if (s.scope === 'payment' && s.steps.payment === 'pending') {
       actions.push(['payment', 'complete',
         'Confirm payment received', '']);
