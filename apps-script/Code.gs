@@ -830,12 +830,13 @@ function sendTreasurerEmail_(a, isReminder) {
     'Please check whether their payment has arrived.\n\n' +
     'If payment has arrived, please confirm it here:\n' +
     confirmLink_(a.applicantId, 'payment') + '\n\n' +
-    'If it has not arrived, please ask the applicant to pay: ' +
-    a.email + (a.phone ? ' / ' + a.phone : '') + '. A short note works: ' +
-    '"Hello ' + a.firstName + ', this is the CBC Treasurer. We received ' +
-    'your membership application; your total is $' + a.amountDue +
-    ' by Zelle to ' + CONFIG.ZELLE_EMAIL + '. Please let us know once ' +
-    'you have sent it."\n\n' +
+    'If it has not arrived, please request payment from the applicant:\n' +
+    '( ' + a.email + (a.phone ? ' / ' + a.phone : '') + ' )\n\n' +
+    'An example note:\n' +
+    '"Hello ' + a.firstName + ', this is the CBC Treasurer.\n' +
+    'We received your membership application; your total is $' +
+    a.amountDue + ' by Zelle to ' + CONFIG.ZELLE_EMAIL +
+    '. Please let us know once you have sent it."\n\n' +
     'If the member has decided not to go forward, the same link lets ' +
     'you mark that instead. Unconfirmed applications are closed after ' +
     CONFIG.PAYMENT_QUIT_DAYS + ' days.\n\n' +

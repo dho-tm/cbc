@@ -188,8 +188,8 @@ check('applicant reply-to president',
 check('officer mail CCs president',
   sentMail.slice(2).every(m => m.cc ===
     'president-654714@toastmastersclubs.org'), true);
-check('treasurer told to ask applicant to pay',
-  sentMail[2].body.includes('please ask the applicant to pay'), true);
+check('treasurer told to request payment',
+  sentMail[2].body.includes('please request payment from the applicant'), true);
 check('vpm told to look up existing record first',
   sentMail[3].body.includes('look them up'), true);
 check('officer mail has one confirm link each',
