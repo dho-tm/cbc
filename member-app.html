@@ -809,9 +809,12 @@ function renderStatus(s) {
   [...$('confirm-actions').querySelectorAll('button')].forEach(btn => {
     btn.addEventListener('click', () => {
       const [step, outcome, label] = actions[btn.dataset.action];
-      if (outcome === 'quit' && !confirm(
-        'Mark this member as decided not to go forward? ' +
-        'Reminders will stop.')) return;
+      const who = s.firstName + ' ' + s.lastName;
+      const prompt = outcome === 'quit'
+        ? 'Mark ' + who + ' as decided not to go forward? ' +
+          'Reminders will stop.'
+        : label + ' for ' + who + '?';
+      if (!confirm(prompt)) return;
       doConfirm(step, outcome);
     });
   });
