@@ -35,9 +35,29 @@
     font-size: 1rem; font-weight: 700; padding: 13px 22px; margin-top: 18px;
     background: var(--maroon); color: #fff; width: 100%;
   }
+  button.ghost {
+    background: #fff; color: var(--maroon);
+    border: 2px solid var(--maroon);
+  }
   .bigamount { font-size: 1.7rem; font-weight: 800; color: var(--blue);
     margin: 8px 0; }
   .hidden { display: none !important; }
+  .carousel-nav {
+    display: flex; gap: 12px; align-items: center; margin-top: 4px;
+  }
+  .carousel-nav button { width: auto; flex: 1; margin-top: 0; }
+  .carousel-nav button:disabled { opacity: .35; cursor: default; }
+  .dots { display: flex; gap: 8px; justify-content: center;
+    margin: 14px 0 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%;
+    background: #c9d2d9; }
+  .dot.active { background: var(--maroon); }
+  .social-links { list-style: none; padding: 0; margin: 16px 0 4px; }
+  .social-links li { margin: 10px 0; }
+  .social-links a {
+    display: block; padding: 13px 16px; border: 1px solid var(--line);
+    border-radius: 8px; font-weight: 700; text-decoration: none;
+  }
   footer { text-align: center; color: var(--gray); font-size: .9rem;
     padding: 0 16px 34px; }
   a { color: var(--blue); }
@@ -62,7 +82,6 @@
     <p style="text-align:center">Scan with your bank app, or send to<br>
       <strong>cbc.toastmasters@gmail.com</strong><br>
       Memo: your full name + &ldquo;CBC membership&rdquo;</p>
-    <button id="next-button" type="button">Next</button>
   </section>
 
   <!-- Step 2: WhatsApp -->
@@ -80,6 +99,27 @@
       account setup emails, and click the accept link in the club
       website email as soon as it arrives.</p>
   </section>
+  <!-- Slide 3: social media -->
+  <section id="social-view" class="card hidden">
+    <h2>Follow CBC online</h2>
+    <p>See speeches, meeting highlights, and club news between
+      meetings:</p>
+    <ul class="social-links">
+      <li><a href="https://www.facebook.com/100069145574304"
+        target="_blank" rel="noopener">Facebook — Citizens for Better
+        Communicators</a></li>
+      <li><a href="https://www.instagram.com/cbctoastmasters/"
+        target="_blank" rel="noopener">Instagram — @cbctoastmasters</a></li>
+      <li><a href="https://youtube.com/@cbctoastmasters"
+        target="_blank" rel="noopener">YouTube — @cbctoastmasters</a></li>
+    </ul>
+  </section>
+
+  <div class="dots" id="dots"></div>
+  <div class="carousel-nav">
+    <button id="prev-button" type="button" class="ghost">Previous</button>
+    <button id="next-button" type="button">Next</button>
+  </div>
 </main>
 <footer>
   Citizens for Better Communicators Toastmasters Club #654714 &middot;
@@ -103,11 +143,32 @@ if (startMonth && startMonth !== currentLabel) {
     'application to Toastmasters International when ' + startMonth +
     ' arrives.';
 }
-document.getElementById('next-button').addEventListener('click', () => {
-  document.getElementById('payment-view').classList.add('hidden');
-  document.getElementById('whatsapp-view').classList.remove('hidden');
-  window.scrollTo(0, 0);
+const slides = ['payment-view', 'whatsapp-view', 'social-view'];
+let current = 0;
+const dotsEl = document.getElementById('dots');
+slides.forEach(() => {
+  const dot = document.createElement('span');
+  dot.className = 'dot';
+  dotsEl.appendChild(dot);
 });
+function showSlide(index) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((id, i) => {
+    document.getElementById(id).classList.toggle('hidden', i !== current);
+  });
+  [...dotsEl.children].forEach((dot, i) => {
+    dot.classList.toggle('active', i === current);
+  });
+  document.getElementById('prev-button').disabled = current === 0;
+  document.getElementById('next-button').disabled =
+    current === slides.length - 1;
+  window.scrollTo(0, 0);
+}
+document.getElementById('prev-button').addEventListener('click',
+  () => showSlide(current - 1));
+document.getElementById('next-button').addEventListener('click',
+  () => showSlide(current + 1));
+showSlide(0);
 </script>
 </body>
 </html>
