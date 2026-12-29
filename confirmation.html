@@ -21,7 +21,7 @@
   }
   header h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; }
   header p { margin: 0; opacity: .92; }
-  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 150px; }
   .card {
     background: var(--card); border: 1px solid var(--line);
     border-radius: 12px; padding: 22px; margin-bottom: 18px;
@@ -42,13 +42,34 @@
   .bigamount { font-size: 1.7rem; font-weight: 800; color: var(--blue);
     margin: 8px 0; }
   .hidden { display: none !important; }
+  .carousel-viewport {
+    overflow: hidden; touch-action: pan-y;
+    transition: height .35s ease;
+  }
+  .carousel-track {
+    display: flex; align-items: flex-start;
+    transition: transform .35s ease;
+  }
+  .carousel-track.dragging { transition: none; }
+  .carousel-track > section {
+    flex: 0 0 100%; margin-bottom: 0; user-select: none;
+    -webkit-user-select: none;
+  }
+  .carousel-track img { pointer-events: none; }
+  .carousel-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: rgba(255,255,255,.96);
+    border-top: 1px solid var(--line);
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .carousel-bar-inner { max-width: 648px; margin: 0 auto; }
   .carousel-nav {
-    display: flex; gap: 12px; align-items: center; margin-top: 4px;
+    display: flex; gap: 12px; align-items: center;
   }
   .carousel-nav button { width: auto; flex: 1; margin-top: 0; }
   .carousel-nav button:disabled { opacity: .35; cursor: default; }
   .dots { display: flex; gap: 8px; justify-content: center;
-    margin: 14px 0 4px; }
+    margin: 2px 0 8px; }
   .dot { width: 10px; height: 10px; border-radius: 50%;
     background: #c9d2d9; }
   .dot.active { background: var(--maroon); }
@@ -69,6 +90,8 @@
   <p>CBC Toastmasters &middot; Fremont &middot; Saturdays 10 AM</p>
 </header>
 <main>
+  <div class="carousel-viewport" id="viewport">
+  <div class="carousel-track" id="track">
   <!-- Step 1: payment -->
   <section id="payment-view" class="card">
     <h2>Application received!</h2>
@@ -85,7 +108,7 @@
   </section>
 
   <!-- Step 2: WhatsApp -->
-  <section id="whatsapp-view" class="card hidden">
+  <section id="whatsapp-view" class="card">
     <h2>Join our WhatsApp group</h2>
     <p>Stay in the loop between meetings — ask questions, get meeting
       reminders, and hear club news first.</p>
@@ -97,7 +120,7 @@
     <p>We have emailed you these instructions too.</p>
   </section>
   <!-- Slide 3: social media -->
-  <section id="social-view" class="card hidden">
+  <section id="social-view" class="card">
     <h2>Follow CBC online</h2>
     <p>See speeches, meeting highlights, and club news between
       meetings:</p>
@@ -113,7 +136,7 @@
   </section>
 
   <!-- Slide 4: what happens next -->
-  <section id="next-steps-view" class="card hidden">
+  <section id="next-steps-view" class="card">
     <h2>What happens next</h2>
     <p>We meet <strong>Saturdays at 10 AM</strong> at Us Together
       Center, 3755 Washington Blvd, Fremont.</p>
@@ -129,7 +152,7 @@
   </section>
 
   <!-- Slide 5: next meeting -->
-  <section id="next-meeting-view" class="card hidden">
+  <section id="next-meeting-view" class="card">
     <h2>See you at the next meeting</h2>
     <p>Check the date, agenda, and roles for our upcoming meeting:</p>
     <ul class="social-links">
@@ -141,12 +164,18 @@
       friend.</p>
   </section>
 
-  <div class="dots" id="dots"></div>
-  <div class="carousel-nav">
-    <button id="prev-button" type="button" class="ghost">Previous</button>
-    <button id="next-button" type="button">Next</button>
+  </div>
   </div>
 </main>
+<div class="carousel-bar">
+  <div class="carousel-bar-inner">
+    <div class="dots" id="dots"></div>
+    <div class="carousel-nav">
+      <button id="prev-button" type="button" class="ghost">Previous</button>
+      <button id="next-button" type="button">Next</button>
+    </div>
+  </div>
+</div>
 <footer>
   Citizens for Better Communicators Toastmasters Club #654714 &middot;
   <a href="https://654714.toastmastersclubs.org/">Club website</a>
@@ -172,46 +201,82 @@ if (startMonth && startMonth !== currentLabel) {
 const slides = ['payment-view', 'whatsapp-view', 'social-view',
   'next-steps-view', 'next-meeting-view'];
 let current = 0;
+const viewport = document.getElementById('viewport');
+const track = document.getElementById('track');
 const dotsEl = document.getElementById('dots');
 slides.forEach(() => {
   const dot = document.createElement('span');
   dot.className = 'dot';
   dotsEl.appendChild(dot);
 });
+function slideWidth() { return viewport.clientWidth; }
+function setTrack(offsetPx) {
+  track.style.transform =
+    'translateX(' + (-current * slideWidth() + offsetPx) + 'px)';
+}
+function fitHeight() {
+  const slide = document.getElementById(slides[current]);
+  viewport.style.height = slide.offsetHeight + 'px';
+}
 function showSlide(index) {
   current = Math.max(0, Math.min(slides.length - 1, index));
-  slides.forEach((id, i) => {
-    document.getElementById(id).classList.toggle('hidden', i !== current);
-  });
+  setTrack(0);
+  fitHeight();
   [...dotsEl.children].forEach((dot, i) => {
     dot.classList.toggle('active', i === current);
   });
   document.getElementById('prev-button').disabled = current === 0;
   document.getElementById('next-button').disabled =
     current === slides.length - 1;
-  window.scrollTo(0, 0);
 }
 document.getElementById('prev-button').addEventListener('click',
   () => showSlide(current - 1));
 document.getElementById('next-button').addEventListener('click',
   () => showSlide(current + 1));
+window.addEventListener('resize', () => showSlide(current));
 showSlide(0);
+// Images loading can change slide height; refit once they arrive.
+window.addEventListener('load', fitHeight);
 
-// Swipe left/right to move between slides (mobile).
-let touchStartX = null;
-let touchStartY = null;
-document.addEventListener('touchstart', e => {
-  touchStartX = e.changedTouches[0].clientX;
-  touchStartY = e.changedTouches[0].clientY;
-}, { passive: true });
-document.addEventListener('touchend', e => {
-  if (touchStartX === null) return;
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  const dy = e.changedTouches[0].clientY - touchStartY;
-  touchStartX = null;
-  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  showSlide(current + (dx < 0 ? 1 : -1));
-}, { passive: true });
+// Drag with finger/mouse: content follows, then snaps to a slide.
+let dragStartX = null;
+let dragDx = 0;
+let dragMoved = false;
+viewport.addEventListener('pointerdown', e => {
+  dragStartX = e.clientX;
+  dragDx = 0;
+  dragMoved = false;
+  track.classList.add('dragging');
+  viewport.setPointerCapture(e.pointerId);
+});
+viewport.addEventListener('pointermove', e => {
+  if (dragStartX === null) return;
+  dragDx = e.clientX - dragStartX;
+  if (Math.abs(dragDx) > 8) dragMoved = true;
+  // Rubber-band at the ends.
+  let offset = dragDx;
+  if ((current === 0 && dragDx > 0) ||
+      (current === slides.length - 1 && dragDx < 0)) {
+    offset = dragDx / 3;
+  }
+  setTrack(offset);
+});
+function endDrag() {
+  if (dragStartX === null) return;
+  track.classList.remove('dragging');
+  const threshold = Math.min(80, slideWidth() / 4);
+  if (dragDx <= -threshold) showSlide(current + 1);
+  else if (dragDx >= threshold) showSlide(current - 1);
+  else showSlide(current);
+  dragStartX = null;
+}
+viewport.addEventListener('pointerup', endDrag);
+viewport.addEventListener('pointercancel', endDrag);
+// A drag should not also click a link it started on.
+viewport.addEventListener('click', e => {
+  if (dragMoved) { e.preventDefault(); e.stopPropagation(); }
+  dragMoved = false;
+}, true);
 </script>
 </body>
 </html>
