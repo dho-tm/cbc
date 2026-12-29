@@ -252,10 +252,10 @@ check('second submit', submit2.success, true);
 sheetRows[2][sandbox.COL['Submitted At']] =
   new Date(Date.now() - 31 * 86400000).toISOString();
 sandbox.runDailyStateMachine();
-check('payment timeout quit',
-  sheetRows[2][sandbox.COL['received payment']], 'quit');
-check('timeout overall quit',
-  sheetRows[2][sandbox.COL['Overall Status']], 'Quit');
+check('payment timeout state',
+  sheetRows[2][sandbox.COL['received payment']], 'timeout');
+check('timeout overall status',
+  sheetRows[2][sandbox.COL['Overall Status']], 'Timeout');
 
 // Quit from VPM page marks pending VPM steps quit.
 const req3 = sandbox.requestCode_({ email: 'quit@example.com' });
@@ -308,9 +308,9 @@ sheetRows[1][sandbox.COL['Starting Month']] =
   monthNames[submittedMonth.getMonth()] + ' ' +
   submittedMonth.getFullYear();
 sandbox.runDailyStateMachine();
-check('vpm 30-day cap quits pending steps',
+check('vpm 30-day cap times out pending steps',
   [sheetRows[1][sandbox.COL['TM Int']],
-   sheetRows[1][sandbox.COL['Overall Status']]], ['quit', 'Quit']);
+   sheetRows[1][sandbox.COL['Overall Status']]], ['timeout', 'Timeout']);
 
 // Next-month start: VPM clock does not run before the month arrives,
 // so a 31-day-old application starting next month is NOT quit.

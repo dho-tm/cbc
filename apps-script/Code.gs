@@ -39,7 +39,7 @@ const CONFIG = {
 
   // Payment: treasurer reminded every 7 days and asked to ask the
   // applicant to pay (Derrick, Dec 27 — no automated applicant payment
-  // reminders); unconfirmed at day 30 the application is marked quit.
+  // reminders); unconfirmed at day 30 the application times out.
   PAYMENT_QUIT_DAYS: 30,
   APPLICANT_PAYMENT_REMINDERS: false,
 
@@ -388,9 +388,10 @@ function submitApplication_(body) {
       // Same row, edited. A quit application reactivates (quit steps go
       // back to pending); a completed one starts a fresh cycle (all
       // steps reset); an in-progress one keeps its confirmed steps.
-      if (previousStatus === 'Quit') {
+      if (previousStatus === 'Quit' || previousStatus === 'Timeout') {
         ['received payment', 'TM Int', 'FTH Entered'].forEach(function (col) {
-          if (row[COL[col]] === 'quit') row[COL[col]] = '';
+          if (row[COL[col]] === 'quit' ||
+              row[COL[col]] === 'timeout') row[COL[col]] = '';
         });
         row[COL['Quit At']] = '';
         row[COL['Quit Step']] = '';
@@ -490,6 +491,7 @@ function statusFor_(row, scope) {
 function stepState_(value) {
   if (value === true || value === 'TRUE') return 'done';
   if (value === 'quit') return 'quit';
+  if (value === 'timeout') return 'timeout';
   return 'pending';
 }
 
@@ -520,7 +522,8 @@ function confirmStep_(body) {
     const found = findRow_(sheet, auth.applicantId);
     if (!found) return { success: false, error: 'Application not found.' };
     const row = found.row;
-    if (row[COL['Overall Status']] === 'Quit') {
+    if (row[COL['Overall Status']] === 'Quit' ||
+        row[COL['Overall Status']] === 'Timeout') {
       return statusFor_(row, auth.scope);
     }
     const now = new Date().toISOString();
@@ -645,7 +648,7 @@ function runDailyStateMachine() {
       const row = rows[i];
       const rowNumber = i + 2;
       const status = row[COL['Overall Status']];
-      if (status === 'Quit') continue;
+      if (status === 'Quit' || status === 'Timeout') continue;
       const applicant = rowToApplicant_(row);
       const submittedAt = parseDate_(row[COL['Submitted At']]);
       if (!submittedAt) continue;
@@ -659,8 +662,8 @@ function runDailyStateMachine() {
           stepState_(row[COL['FTH Entered']]) === 'pending';
 
         if (paymentPending && ageDays >= CONFIG.PAYMENT_QUIT_DAYS) {
-          setCell_(sheet, rowNumber, 'received payment', 'quit');
-          setCell_(sheet, rowNumber, 'Overall Status', 'Quit');
+          setCell_(sheet, rowNumber, 'received payment', 'timeout');
+          setCell_(sheet, rowNumber, 'Overall Status', 'Timeout');
           setCell_(sheet, rowNumber, 'Quit At', now.toISOString());
           setCell_(sheet, rowNumber, 'Quit Step', 'payment-timeout');
           safeSend_(function () { sendPaymentTimeoutEmail_(applicant); });
@@ -674,10 +677,10 @@ function runDailyStateMachine() {
             vpmAgeDays >= CONFIG.VPM_QUIT_DAYS) {
           ['TM Int', 'FTH Entered'].forEach(function (col) {
             if (stepState_(row[COL[col]]) === 'pending') {
-              setCell_(sheet, rowNumber, col, 'quit');
+              setCell_(sheet, rowNumber, col, 'timeout');
             }
           });
-          setCell_(sheet, rowNumber, 'Overall Status', 'Quit');
+          setCell_(sheet, rowNumber, 'Overall Status', 'Timeout');
           setCell_(sheet, rowNumber, 'Quit At', now.toISOString());
           setCell_(sheet, rowNumber, 'Quit Step', 'vpm-timeout');
           continue;
@@ -891,7 +894,9 @@ function sendPaymentTimeoutEmail_(a) {
     'Hello Treasurer,\n\n' +
     'Payment for ' + a.firstName + ' ' + a.lastName + ' was not confirmed ' +
     'within ' + CONFIG.PAYMENT_QUIT_DAYS + ' days, so the application ' +
-    'has been marked quit and reminders have stopped. If they did pay, ' +
+    'has been marked as timed out and reminders have stopped. ' +
+    'That may mean they lost interest, or that payment was simply ' +
+    'never confirmed. If they did pay, ' +
     'please let the VP Membership and President know so it can be reopened.\n\n' +
     CONFIG.CLUB_SHORT + ' Toastmasters',
     { cc: officerEmail_('PRESIDENT') });

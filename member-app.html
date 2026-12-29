@@ -102,6 +102,7 @@
   .badge.done { color: #177245; }
   .badge.pending { color: #9a6a00; }
   .badge.quit { color: var(--maroon); }
+  .badge.timeout { color: var(--gray); }
   .hidden { display: none !important; }
   footer { text-align: center; color: var(--gray); font-size: .9rem;
     padding: 0 16px 34px; }
@@ -783,14 +784,15 @@ function renderStatus(s) {
     steps.map(([key, label]) => {
       const state = s.steps[key];
       const text = state === 'done' ? 'Done'
-        : state === 'quit' ? 'Quit' : 'Pending';
+        : state === 'quit' ? 'Quit'
+        : state === 'timeout' ? 'Timed out' : 'Pending';
       return '<li><span>' + label + '</span><span class="badge ' +
         state + '">' + text + '</span></li>';
     }).join('')
   ).join('');
 
   const actions = [];
-  if (s.overallStatus !== 'Quit') {
+  if (s.overallStatus !== 'Quit' && s.overallStatus !== 'Timeout') {
     if (s.scope === 'payment' && s.steps.payment === 'pending') {
       actions.push(['payment', 'complete',
         'Confirm payment received', '']);
