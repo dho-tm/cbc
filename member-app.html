@@ -815,13 +815,18 @@ function renderStatus(s) {
           'Reminders will stop.'
         : label + ' for ' + who + '?';
       if (!confirm(prompt)) return;
-      doConfirm(step, outcome);
+      doConfirm(step, outcome, btn);
     });
   });
 }
 
-async function doConfirm(step, outcome) {
+async function doConfirm(step, outcome, btn) {
   showError('confirm-error', '');
+  const buttons = [...$('confirm-actions').querySelectorAll('button')];
+  buttons.forEach(b => { b.disabled = true; });
+  if (btn) {
+    btn.innerHTML = '<span class="spinner"></span>Saving… please wait';
+  }
   try {
     let status;
     if (demo) {
@@ -838,6 +843,8 @@ async function doConfirm(step, outcome) {
     renderStatus(status);
   } catch (err) {
     showError('confirm-error', err.message || 'Could not save.');
+    buttons.forEach(b => { b.disabled = false; });
+    if (btn) btn.textContent = 'Try again';
   }
 }
 
