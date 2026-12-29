@@ -94,10 +94,7 @@
       <a href="https://chat.whatsapp.com/E9SR3h6PYun2cnS06aA6tI"
         target="_blank" rel="noopener">Tap to join the CBC WhatsApp
         group</a></p>
-    <p>We have emailed you these instructions too. Watch your inbox
-      (including junk) for Toastmasters International and club website
-      account setup emails, and click the accept link in the club
-      website email as soon as it arrives.</p>
+    <p>We have emailed you these instructions too.</p>
   </section>
   <!-- Slide 3: social media -->
   <section id="social-view" class="card hidden">
@@ -113,6 +110,35 @@
       <li><a href="https://youtube.com/@cbctoastmasters"
         target="_blank" rel="noopener">YouTube — @cbctoastmasters</a></li>
     </ul>
+  </section>
+
+  <!-- Slide 4: what happens next -->
+  <section id="next-steps-view" class="card hidden">
+    <h2>What happens next</h2>
+    <p>We meet <strong>Saturdays at 10 AM</strong> at Us Together
+      Center, 3755 Washington Blvd, Fremont.</p>
+    <p>Watch your inbox (including junk) for account setup emails from
+      Toastmasters International and our club website. When the club
+      website email arrives, <strong>click the accept link in it as
+      soon as you can</strong> — that link is the key to signing up for
+      meeting roles and getting emailed about upcoming meetings.
+      Without it, you cannot be assigned a role.</p>
+    <p>Once your membership is set up, we will email you about picking
+      an easy first role — Timer, Ah-Counter, or Grammarian — and
+      choosing your Pathways path.</p>
+  </section>
+
+  <!-- Slide 5: next meeting -->
+  <section id="next-meeting-view" class="card hidden">
+    <h2>See you at the next meeting</h2>
+    <p>Check the date, agenda, and roles for our upcoming meeting:</p>
+    <ul class="social-links">
+      <li><a href="https://654714.toastmastersclubs.org/meetings/"
+        target="_blank" rel="noopener">CBC upcoming meetings</a></li>
+    </ul>
+    <p>Saturdays at 10 AM, Us Together Center, 3755 Washington Blvd,
+      Fremont. Guests are always welcome — feel free to bring a
+      friend.</p>
   </section>
 
   <div class="dots" id="dots"></div>
@@ -143,7 +169,8 @@ if (startMonth && startMonth !== currentLabel) {
     'application to Toastmasters International when ' + startMonth +
     ' arrives.';
 }
-const slides = ['payment-view', 'whatsapp-view', 'social-view'];
+const slides = ['payment-view', 'whatsapp-view', 'social-view',
+  'next-steps-view', 'next-meeting-view'];
 let current = 0;
 const dotsEl = document.getElementById('dots');
 slides.forEach(() => {
