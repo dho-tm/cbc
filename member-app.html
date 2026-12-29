@@ -90,6 +90,10 @@
   .bigamount { font-size: 1.7rem; font-weight: 800; color: var(--blue);
     text-align: center; margin: 8px 0; }
   .statuslist { list-style: none; padding: 0; margin: 12px 0; }
+  .statuslist .group {
+    font-weight: 800; color: var(--blue); border-bottom: 0;
+    padding: 14px 2px 2px;
+  }
   .statuslist li {
     display: flex; justify-content: space-between; gap: 12px;
     padding: 9px 2px; border-bottom: 1px solid var(--line);
@@ -727,15 +731,19 @@ function showSuccess(firstName, result) {
 }
 
 /* ================= OFFICER CONFIRMATION ================= */
-const STEP_LABELS = [
-  ['submitted', 'Application submitted'],
-  ['payment', 'Payment received'],
-  ['tmInt', 'Submitted to Toastmasters International'],
-  ['fth', 'Entered on CBC club website'],
-  ['firstRole', 'First-role email sent'],
-  ['pathwaysPrimer', 'Pathways primer email sent'],
-  ['ttAsk', 'Table Topics Master ask sent'],
-  ['icebreaker', 'Ice Breaker email sent']
+const STEP_GROUPS = [
+  ['Officer steps', [
+    ['submitted', 'Application submitted'],
+    ['payment', 'Payment received'],
+    ['tmInt', 'Submitted to Toastmasters International'],
+    ['fth', 'Entered on CBC club website']
+  ]],
+  ['Onboarding emails', [
+    ['firstRole', 'First-role email sent'],
+    ['pathwaysPrimer', 'Pathways primer email sent'],
+    ['ttAsk', 'Table Topics Master ask sent'],
+    ['icebreaker', 'Ice Breaker email sent']
+  ]]
 ];
 let confirmToken = '';
 
@@ -770,13 +778,16 @@ function renderStatus(s) {
     ' &middot; ' + escapeHtml(s.membershipType) + ' member &middot; $' +
     s.amountDue + ' due &middot; status: ' +
     escapeHtml(s.overallStatus);
-  $('confirm-steps').innerHTML = STEP_LABELS.map(([key, label]) => {
-    const state = s.steps[key];
-    const text = state === 'done' ? 'Done'
-      : state === 'quit' ? 'Quit' : 'Pending';
-    return '<li><span>' + label + '</span><span class="badge ' +
-      state + '">' + text + '</span></li>';
-  }).join('');
+  $('confirm-steps').innerHTML = STEP_GROUPS.map(([group, steps]) =>
+    '<li class="group">' + group + '</li>' +
+    steps.map(([key, label]) => {
+      const state = s.steps[key];
+      const text = state === 'done' ? 'Done'
+        : state === 'quit' ? 'Quit' : 'Pending';
+      return '<li><span>' + label + '</span><span class="badge ' +
+        state + '">' + text + '</span></li>';
+    }).join('')
+  ).join('');
 
   const actions = [];
   if (s.overallStatus !== 'Quit') {
